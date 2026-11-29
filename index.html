@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Ujian & Learning Path SMP Kelas 9</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Design Tokens & Modular Styles -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body class="dashboard-theme">
+
+    <!-- Top Navigation Bar -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand" onclick="App.navigateTo('dashboard')">
+                <div class="brand-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+                <div class="brand-text">
+                    <h1>Portal Ujian SMP</h1>
+                    <span class="sub">Tahun Pelajaran 2026/2027</span>
+                </div>
+            </div>
+
+            <!-- Student Profile Badge / Auth Control -->
+            <div class="user-profile-bar" id="userProfileBar">
+                <div class="profile-avatar" id="avatarInitials">S</div>
+                <div class="profile-info">
+                    <strong id="displayStudentName">Siswa Belum Login</strong>
+                    <span id="displayStudentMeta">Kelas -- | No. Absen --</span>
+                </div>
+                <button class="btn-icon" title="Profil / Switch User" onclick="AuthService.openLoginModal()">
+                    <i class="fa-solid fa-user-gear"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dashboard Container -->
+    <main class="app-body">
+
+        <!-- DASHBOARD VIEW -->
+        <section id="viewDashboard" class="view-section active">
+            
+            <!-- SECTION A: SUBJECT SELECTOR CARDS (Persegi Panjang Atas) -->
+            <div class="section-header">
+                <h2><i class="fa-solid fa-book-open"></i> Pilihan Mata Pelajaran</h2>
+                <span class="badge">Semester Ganjil 2026</span>
+            </div>
+
+            <div class="subjects-grid" id="subjectsGrid">
+                <!-- Generates dynamic cards for 6 subjects: IPS, IPA, Matematika, Bahasa Indonesia, PJOK, PPKn -->
+            </div>
+
+            <!-- SECTION B: INTERACTIVE LEVEL TREE (Node Map di Tengah) -->
+            <div class="level-tree-container mt-4" id="levelTreeSection" style="display: none;">
+                <div class="tree-header">
+                    <div>
+                        <h3 id="currentSubjectTitle">Map Level & Tantangan Soal</h3>
+                        <p id="currentSubjectDesc">Pilih tingkat kesulitan untuk memulai ujian interaktif.</p>
+                    </div>
+                    <div class="tree-progress-tag" id="subjectProgressTag">
+                        <i class="fa-solid fa-trophy"></i> Progres: 0 / 6 Level Selesai
+                    </div>
+                </div>
+
+                <!-- Interactive Path Map (Linear Node Network) -->
+                <div class="level-nodes-wrapper" id="levelNodesWrapper">
+                    <!-- Dynamic Level Nodes -->
+                </div>
+            </div>
+
+            <!-- SECTION C: RIWAYAT PENYELESAIAN (Tabel / Card Profesional) -->
+            <div class="history-panel-card mt-4">
+                <div class="panel-header">
+                    <div class="ph-title">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                        <h3>Riwayat Penyelesaian Ujian Siswa</h3>
+                    </div>
+                    <button class="btn-secondary btn-sm" onclick="StorageService.clearHistory()">
+                        <i class="fa-solid fa-trash"></i> Bersihkan Log
+                    </button>
+                </div>
+                <div class="history-table-wrapper" id="historyTableWrapper">
+                    <!-- Dynamic History Records Table -->
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- MODAL: LOGIN / PROFIL SISWA -->
+    <div class="modal-overlay" id="modalAuth">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-id-card"></i> Identitas Peserta Ujian</h3>
+            </div>
+            <form id="formStudentAuth" onsubmit="AuthService.handleLogin(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="inputStudentName"><i class="fa-regular fa-user"></i> Nama Lengkap Siswa</label>
+                        <input type="text" id="inputStudentName" class="form-control" placeholder="Contoh: I Putu Agus Wijaya" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="inputStudentClass"><i class="fa-solid fa-school"></i> Kelas</label>
+                            <input type="text" id="inputStudentClass" class="form-control" placeholder="Contoh: IX-A" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="inputStudentAbsen"><i class="fa-solid fa-hashtag"></i> No. Absen</label>
+                            <input type="number" id="inputStudentAbsen" class="form-control" placeholder="Contoh: 18" min="1" max="50" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn-primary btn-block">
+                        <i class="fa-solid fa-right-to-bracket"></i> Simpan & Masuk Dashboard
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modular Script Imports -->
+    <script src="js/config/subjects-config.js"></script>
+    <script src="js/data/ips-data.js"></script>
+    <script src="js/data/ipa-data.js"></script>
+    <script src="js/data/matematika-data.js"></script>
+    <script src="js/data/bahasa-indo-data.js"></script>
+    <script src="js/data/pjok-data.js"></script>
+    <script src="js/data/ppkn-data.js"></script>
+    <script src="js/services/storage-service.js"></script>
+    <script src="js/services/auth-service.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
