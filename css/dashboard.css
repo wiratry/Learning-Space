@@ -1,0 +1,378 @@
+/* ==========================================================================
+   Dashboard Layout & Level Tree Styles — Portal Ujian SMP Kelas 9
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. HEADER & USER PROFILE BAR
+   -------------------------------------------------------------------------- */
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(12px);
+}
+
+.header-container {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.brand-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--brand-primary), var(--brand-secondary));
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 1.2rem;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+}
+
+.brand-text h1 {
+    font-size: 1.1rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.brand-text .sub {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.user-profile-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.4rem 0.65rem 0.4rem 0.85rem;
+    border-radius: var(--radius-pill);
+    background: var(--bg-surface-subtle);
+    border: 1px solid var(--border-subtle);
+}
+
+.profile-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--brand-primary);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: grid;
+    place-items: center;
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-info strong {
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--text-primary);
+}
+
+.profile-info span {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   2. MAIN CONTAINER & SECTION HEADERS
+   -------------------------------------------------------------------------- */
+.app-body {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.75rem 1.25rem 3.5rem;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.15rem;
+}
+
+.section-header h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--text-primary);
+}
+
+.section-header h2 i {
+    color: var(--brand-primary);
+}
+
+/* --------------------------------------------------------------------------
+   3. SUBJECT SELECTOR CARDS (Persegi Panjang Atas)
+   -------------------------------------------------------------------------- */
+.subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+@media (max-width: 900px) {
+    .subjects-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .subjects-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.subject-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-subtle);
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    position: relative;
+    overflow: hidden;
+}
+
+.subject-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--card-accent, var(--brand-primary));
+}
+
+.subject-card.active {
+    border-color: var(--card-accent, var(--brand-primary));
+    background: var(--brand-primary-soft);
+    box-shadow: 0 0 0 2px var(--card-accent, var(--brand-primary));
+}
+
+.subject-icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: var(--card-accent-soft, var(--brand-primary-soft));
+    color: var(--card-accent, var(--brand-primary));
+    display: grid;
+    place-items: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+}
+
+.subject-meta {
+    flex-grow: 1;
+}
+
+.subject-meta h4 {
+    font-size: 1rem;
+    font-weight: 800;
+    margin-bottom: 0.15rem;
+    color: var(--text-primary);
+}
+
+.subject-meta p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+}
+
+/* --------------------------------------------------------------------------
+   4. INTERACTIVE LEVEL TREE (Node Map di Tengah)
+   -------------------------------------------------------------------------- */
+.level-tree-container {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    padding: 1.75rem;
+    box-shadow: var(--shadow-md);
+}
+
+.tree-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.tree-header h3 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+.tree-header p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.tree-progress-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-pill);
+    background: var(--brand-secondary-soft);
+    color: var(--brand-secondary);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.level-nodes-wrapper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1.5rem;
+    position: relative;
+    padding: 0.5rem 0;
+}
+
+.level-node-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1.5rem 1rem;
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface-subtle);
+    border: 2px solid var(--border-subtle);
+    cursor: pointer;
+    transition: all var(--transition-base);
+    position: relative;
+}
+
+.level-node-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--brand-primary);
+    box-shadow: var(--shadow-md);
+}
+
+.level-node-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--bg-surface);
+    border: 2px solid var(--border-subtle);
+    color: var(--brand-primary);
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+    margin-bottom: 0.85rem;
+    box-shadow: var(--shadow-xs);
+    transition: all var(--transition-fast);
+}
+
+.level-node-card:hover .level-node-icon {
+    background: var(--brand-primary);
+    color: #ffffff;
+    border-color: var(--brand-primary);
+}
+
+.level-node-card.completed {
+    border-color: var(--status-success);
+    background: var(--status-success-soft);
+}
+
+.level-node-card.completed .level-node-icon {
+    background: var(--status-success);
+    color: #ffffff;
+    border-color: var(--status-success);
+}
+
+.level-node-card h5 {
+    font-size: 0.95rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+    color: var(--text-primary);
+}
+
+.level-node-card span {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* --------------------------------------------------------------------------
+   5. HISTORY PANEL CARD
+   -------------------------------------------------------------------------- */
+.history-panel-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-xl);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-md);
+}
+
+.history-panel-card .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.ph-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.ph-title i {
+    color: var(--brand-primary);
+    font-size: 1.1rem;
+}
+
+.ph-title h3 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text-primary);
+}
+
+/* Responsive Queries */
+@media (max-width: 768px) {
+    .header-container {
+        flex-wrap: wrap;
+    }
+    .user-profile-bar {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .level-nodes-wrapper {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .level-nodes-wrapper {
+        grid-template-columns: 1fr;
+    }
+}

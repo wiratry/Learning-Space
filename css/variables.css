@@ -1,0 +1,71 @@
+/* ==========================================================================
+   Design Tokens & Theme Variables — Portal Ujian SMP Kelas 9
+   ========================================================================== */
+
+:root {
+    /* Brand & Accent Palette */
+    --brand-primary: #4f46e5;
+    --brand-primary-hover: #4338ca;
+    --brand-primary-soft: rgba(79, 70, 229, 0.12);
+    --brand-secondary: #0d9488;
+    --brand-secondary-soft: rgba(13, 148, 136, 0.12);
+
+    /* Surfaces & Text */
+    --bg-canvas: #f1f5f9;
+    --bg-surface: #ffffff;
+    --bg-surface-subtle: #f8fafc;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --border-subtle: #e2e8f0;
+    --border-strong: #cbd5e1;
+
+    /* Semantic Status Colors */
+    --status-success: #10b981;
+    --status-success-soft: rgba(16, 185, 129, 0.14);
+    --status-warning: #f59e0b;
+    --status-warning-soft: rgba(245, 158, 11, 0.16);
+    --status-danger: #ef4444;
+    --status-danger-soft: rgba(239, 68, 68, 0.14);
+
+    /* Elevation Shadows */
+    --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 12px 28px -6px rgba(15, 23, 42, 0.1);
+    --shadow-lg: 0 24px 48px -12px rgba(15, 23, 42, 0.18);
+
+    /* Border Radii */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 18px;
+    --radius-xl: 24px;
+    --radius-pill: 999px;
+
+    /* Typography */
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-scale: 1;
+
+    /* Motion */
+    --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+    --transition-fast: 160ms var(--ease-out-expo);
+    --transition-base: 280ms var(--ease-out-expo);
+}
+
+body.dark-theme {
+    --bg-canvas: #090d16;
+    --bg-surface: #111827;
+    --bg-surface-subtle: #1e293b;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-subtle: #1f2937;
+    --border-strong: #334155;
+
+    --brand-primary-soft: rgba(99, 102, 241, 0.2);
+    --brand-secondary-soft: rgba(20, 184, 166, 0.2);
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 12px 28px -6px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.7);
+}
