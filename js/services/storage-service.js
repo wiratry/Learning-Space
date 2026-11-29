@@ -1,39 +1,45 @@
 /* ==========================================================================
-   Storage & History Service — Portal Ujian SMP Kelas 9
-   Mengelola Profil Siswa, Riwayat Penyelesaian, & Progres Level
+   Storage & Analytics Service — Portal Ujian SMP Kelas 9
    ========================================================================== */
 
 (function (window) {
     'use strict';
 
-    const KEYS = {
-        STUDENT_PROFILE: 'portal_smp9_student_profile',
-        EXAM_HISTORY: 'portal_smp9_exam_history'
+    const STORAGE_KEYS = {
+        STUDENT_INFO: 'pas_ips_student_info',
+        EXAM_HISTORY: 'pas_ips_exam_history'
     };
 
-    function safeGet(key, fallback) {
-        try {
-            const raw = localStorage.getItem(key);
-            return raw ? JSON.parse(raw) : fallback;
-        } catch (err) {
-            console.warn('Storage read error:', err);
-            return fallback;
+    const UNIQUE_BADGES = [
+        {
+            minScore: 90,
+            title: '🏆 Master Strategis IPS Abad 21',
+            desc: 'Luar biasa! Pemahaman kritis pada materi modernisasi, globalisasi, dan literasi finansial sangat sempurna!'
+        },
+        {
+            minScore: 80,
+            title: '🌟 Analis Ekonomi & Budaya Muda',
+            desc: 'Sangat baik! Memiliki penguasaan materi yang kuat pada transaksi digital dan kearifan lokal.'
+        },
+        {
+            minScore: 70,
+            title: '💡 Cendekiawan IPS Adaptif',
+            desc: 'Bagus! Mampu menghubungkan konsep perubahan sosial dengan tantangan finansial modern.'
+        },
+        {
+            minScore: 60,
+            title: '📘 Pejuang Literasi Finansial',
+            desc: 'Cukup baik. Tingkatkan lagi analisis pada materi lembaga keuangan dan interaksi digital.'
+        },
+        {
+            minScore: 0,
+            title: '🌱 Pembelajar Tangguh IPS',
+            desc: 'Jangan berkecil hati! Pelajari kembali kisi-kisi dan pembahasan untuk meraih nilai maksimal.'
         }
-    }
-
-    function safeSet(key, value) {
-        try {
-            localStorage.setItem(key, JSON.stringify(value));
-            return true;
-        } catch (err) {
-            console.error('Storage write error:', err);
-            return false;
-        }
-    }
+    ];
 
     function escapeHtml(text) {
-        if (typeof text !== 'string') return '';
-        return text
+        return String(text ?? '')
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
@@ -42,113 +48,131 @@
     }
 
     const StorageService = {
-        getStudentProfile: function () {
-            return safeGet(KEYS.STUDENT_PROFILE, {
-                name: '',
-                studentClass: '',
-                absen: '',
-                updatedAt: null
-            });
-        },
-
-        saveStudentProfile: function (profile) {
-            const clean = {
-                name: String(profile.name || '').trim(),
-                studentClass: String(profile.studentClass || '').trim(),
-                absen: String(profile.absen || '').trim(),
+        saveStudentProfile: function (profileInput) {
+            const current = this.getStudentProfile();
+            const profile = {
+                name: (profileInput && profileInput.name) || '',
+                studentClass: (profileInput && profileInput.studentClass) || '',
+                absen: (profileInput && profileInput.absen) || '',
+                mode: (profileInput && profileInput.mode) || current.mode || 'exam',
                 updatedAt: new Date().toISOString()
             };
-            safeSet(KEYS.STUDENT_PROFILE, clean);
-            return clean;
+            try {
+                localStorage.setItem(STORAGE_KEYS.STUDENT_INFO, JSON.stringify(profile));
+            } catch (e) {
+                console.warn('LocalStorage error:', e);
+            }
+            return profile;
         },
 
-        getHistory: function () {
-            const list = safeGet(KEYS.EXAM_HISTORY, []);
-            return Array.isArray(list) ? list : [];
+        getStudentProfile: function () {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.STUDENT_INFO);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return {
+                    name: parsed.name || '',
+                    studentClass: parsed.studentClass || '',
+                    absen: parsed.absen || '',
+                    mode: parsed.mode || 'exam'
+                };
+            } catch (e) {
+                return { name: '', studentClass: '', absen: '', mode: 'exam' };
+            }
         },
 
-        addHistoryRecord: function (record) {
-            const history = this.getHistory();
-            const entry = {
-                id: 'LOG-' + Date.now(),
-                date: new Date().toLocaleString('id-ID', {
-                    dateStyle: 'medium',
-                    timeStyle: 'short'
-                }),
-                studentName: record.studentName || '-',
-                studentClass: record.studentClass || '-',
-                absen: record.absen || '-',
-                subjectId: record.subjectId || 'ips',
-                subjectName: record.subjectName || 'IPS',
-                levelId: record.levelId || 'utama',
-                levelLabel: record.levelLabel || 'Level PAS Utama',
-                score: Number(record.score ?? 0),
-                status: Number(record.score ?? 0) >= 60 ? 'Lulus / Selesai' : 'Perlu Latihan'
-            };
-
-            history.unshift(entry);
-            safeSet(KEYS.EXAM_HISTORY, history.slice(0, 50));
-            return entry;
+        getUniqueBadge: function (score) {
+            return UNIQUE_BADGES.find((b) => score >= b.minScore) || UNIQUE_BADGES[UNIQUE_BADGES.length - 1];
         },
 
-        clearHistory: function () {
-            if (!this.getHistory().length) return;
-            if (confirm('Hapus seluruh riwayat penyelesaian ujian yang tersimpan?')) {
-                safeSet(KEYS.EXAM_HISTORY, []);
-                this.renderHistoryTable();
-                if (window.App && typeof window.App.refreshDashboard === 'function') {
-                    window.App.refreshDashboard();
-                }
+        saveExamResult: function (resultData) {
+            try {
+                const history = this.getExamHistory();
+                const badge = this.getUniqueBadge(resultData.score);
+
+                const record = {
+                    id: 'REC-' + Date.now(),
+                    date: new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }),
+                    studentName: resultData.studentName,
+                    studentClass: resultData.studentClass,
+                    absen: resultData.absen || '',
+                    subjectId: resultData.subjectId || 'ips',
+                    packetId: resultData.packetId,
+                    packetName: resultData.packetName,
+                    score: resultData.score,
+                    correctCount: resultData.correctCount,
+                    wrongCount: resultData.wrongCount,
+                    totalQuestions: resultData.totalQuestions,
+                    timeUsedFormatted: resultData.timeUsedFormatted,
+                    badgeTitle: badge.title,
+                    badgeDesc: badge.desc,
+                    essayAnswers: resultData.essayAnswers || {}
+                };
+
+                history.unshift(record);
+                localStorage.setItem(STORAGE_KEYS.EXAM_HISTORY, JSON.stringify(history.slice(0, 30)));
+                return record;
+            } catch (e) {
+                console.error('Gagal menyimpan riwayat ujian:', e);
+                return null;
+            }
+        },
+
+        getExamHistory: function () {
+            try {
+                const data = localStorage.getItem(STORAGE_KEYS.EXAM_HISTORY);
+                return data ? JSON.parse(data) : [];
+            } catch (e) {
+                return [];
             }
         },
 
         getCompletedLevelsForSubject: function (subjectId) {
-            const history = this.getHistory();
             const completed = new Set();
-            history.forEach((item) => {
-                if (item.subjectId === subjectId) {
-                    completed.add(item.levelId);
+            this.getExamHistory().forEach((item) => {
+                const matchesSubject = !subjectId || (item.subjectId || 'ips') === subjectId;
+                if (matchesSubject && item.packetId) {
+                    completed.add(item.packetId);
                 }
             });
             return completed;
         },
 
-        renderHistoryTable: function (containerId = 'historyTableWrapper') {
-            const wrapper = document.getElementById(containerId);
+        clearHistory: function () {
+            try {
+                localStorage.removeItem(STORAGE_KEYS.EXAM_HISTORY);
+                this.renderHistoryTable('historyTableWrapper');
+                if (window.App && typeof window.App.refreshDashboard === 'function') {
+                    window.App.refreshDashboard();
+                }
+                return true;
+            } catch (e) {
+                return false;
+            }
+        },
+
+        clearExamHistory: function () {
+            return this.clearHistory();
+        },
+
+        renderHistoryTable: function (wrapperId) {
+            const wrapper = document.getElementById(wrapperId);
             if (!wrapper) return;
 
-            const history = this.getHistory();
+            const history = this.getExamHistory();
             if (!history.length) {
-                wrapper.innerHTML = `
-                    <div class="empty-state">
-                        <i class="fa-solid fa-folder-open"></i>
-                        <p>Belum ada riwayat penyelesaian ujian. Pilih mata pelajaran & level untuk memulai.</p>
-                    </div>`;
+                wrapper.innerHTML = '<p class="text-muted">Belum ada riwayat penyelesaian ujian.</p>';
                 return;
             }
 
-            const rowsHtml = history.map((item) => {
-                const badgeClass = item.score >= 75
-                    ? 'badge-success'
-                    : item.score >= 60
-                        ? 'badge'
-                        : 'badge-warning';
-
-                return `
-                    <tr>
-                        <td>${escapeHtml(item.date)}</td>
-                        <td>
-                            <strong>${escapeHtml(item.studentName)}</strong><br>
-                            <span style="font-size:0.76rem;color:var(--text-muted);">
-                                ${escapeHtml(item.studentClass)} • Absen ${escapeHtml(item.absen)}
-                            </span>
-                        </td>
-                        <td><strong>${escapeHtml(item.subjectName)}</strong></td>
-                        <td>${escapeHtml(item.levelLabel)}</td>
-                        <td><span class="badge ${badgeClass}">${escapeHtml(String(item.score))}</span></td>
-                        <td><span class="badge ${item.score >= 60 ? 'badge-success' : 'badge-warning'}">${escapeHtml(item.status)}</span></td>
-                    </tr>`;
-            }).join('');
+            const rows = history.map((item) => `
+                <tr>
+                    <td>${escapeHtml(item.date)}</td>
+                    <td>${escapeHtml(item.studentName)} (${escapeHtml(item.studentClass)})</td>
+                    <td>${escapeHtml(item.packetName)}</td>
+                    <td><strong>${escapeHtml(item.score)}</strong></td>
+                    <td>${escapeHtml(item.timeUsedFormatted || '-')}</td>
+                </tr>
+            `).join('');
 
             wrapper.innerHTML = `
                 <table class="history-table">
@@ -156,17 +180,32 @@
                         <tr>
                             <th>Tanggal</th>
                             <th>Peserta</th>
-                            <th>Mata Pelajaran</th>
-                            <th>Level</th>
+                            <th>Paket / Level</th>
                             <th>Skor</th>
-                            <th>Status</th>
+                            <th>Durasi</th>
                         </tr>
                     </thead>
-                    <tbody>${rowsHtml}</tbody>
-                </table>`;
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        },
+
+        generateShareText: function (record) {
+            return `🎓 *HASIL UJIAN PAS IPS KELAS 9* 🎓\n` +
+                   `----------------------------------------\n` +
+                   `👤 *Nama:* ${record.studentName} (${record.studentClass})\n` +
+                   `📚 *Paket:* ${record.packetName}\n` +
+                   `💯 *Skor Akhir:* ${record.score} / 100\n` +
+                   `✅ *Benar:* ${record.correctCount} | ❌ *Salah:* ${record.wrongCount}\n` +
+                   `⏱️ *Waktu Pengerjaan:* ${record.timeUsedFormatted}\n` +
+                   `🏅 *Julukan:* ${record.badgeTitle}\n` +
+                   `💬 "${record.badgeDesc}"\n` +
+                   `----------------------------------------\n` +
+                   `🔥 *Tahun Pelajaran 2026/2027 — Verified Test Result*`;
         }
     };
 
     window.StorageService = StorageService;
+    window.StorageAnalytics = StorageService;
 
 })(window);
